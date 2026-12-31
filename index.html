@@ -68,6 +68,21 @@ tr.top{background:#fff6cc}td .img{width:56px;height:68px}
 .legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
 .when{margin-top:10px;font-size:12px;color:#66728a}
 footer{color:#66728a;font-size:12px;margin-top:22px}
+/* Ruhige Karten und Detailansicht */
+.grid{grid-auto-rows:1fr}
+.card{cursor:pointer}
+.card .img{height:185px}
+.card>a{width:100%}
+.card .name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none;height:4.2em}
+.card .price{margin-top:auto}
+.card .more{display:none}
+dialog{border:0;border-radius:18px;padding:18px;width:min(380px,92vw);max-height:92vh;text-align:center;box-shadow:0 20px 60px #0008}
+dialog::backdrop{background:#10264db0}
+dialog .card{cursor:default;box-shadow:none;outline:0;background:none;transform:none}
+dialog .card .img{height:min(260px,34vh);margin-top:14px}
+dialog .card .name{display:block;height:auto;font-size:18px}
+dialog .card .more{display:block;font-size:14px}
+dialog p{margin:10px 0}dialog button{width:100%}
 @media(min-width:1001px){header{margin-right:-240px}}
 @media(max-width:1000px){
  body{padding:0 0 92px}
@@ -106,7 +121,7 @@ footer{color:#66728a;font-size:12px;margin-top:22px}
  .case{padding:6px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .card{padding:8px 6px;overflow-wrap:anywhere;hyphens:auto}.card:hover{transform:none}
- .card .img{height:105px;margin-top:16px}.card .name{font-size:14px;line-height:1.3}.card .price{font-size:18px}
+ .card .img{height:135px;margin-top:16px}.card .name{font-size:14px;line-height:1.3;height:3.9em}.card .price{font-size:18px}
  .tag{white-space:normal;font-size:11.5px}
  /* Liste: jede Zeile wird zu einem Block, kein seitliches Scrollen */
  table{min-width:0}table,tbody{display:block}thead{display:none}
@@ -116,8 +131,76 @@ footer{color:#66728a;font-size:12px;margin-top:22px}
  td:nth-child(4){grid-area:zustand;font-size:12px;color:#66728a}td:nth-child(5){grid-area:set}td:nth-child(6){grid-area:preis}
  td:nth-child(5) br{display:none}td .tag{margin:0 0 0 6px}td .img{width:60px}.tname{font-size:14px}
 }
+/* Vitrinen-Look mit durchgehenden Glasböden */
+.case{position:relative;background:radial-gradient(ellipse 80% 260px at 50% 0,#46639a 0,transparent 100%),linear-gradient(#1a2a4a,#0c1528);border:6px solid #8d99ae;border-top-width:2px;border-bottom:8px solid var(--c);padding:26px 22px 36px;box-shadow:inset 0 0 40px #0008}
+.case::before{content:"";position:absolute;left:6%;right:6%;top:0;height:5px;border-radius:0 0 8px 8px;background:#fffbe6;box-shadow:0 4px 22px 6px #fff3b0aa}
+.case>p,.case .hint{color:#e8eefc}
+.case .grid{position:relative;z-index:0;column-gap:14px;row-gap:52px}
+.case .card{z-index:1;border-radius:12px 12px 4px 4px;background:radial-gradient(ellipse at 50% 0,#fff 45%,#e4ebf7);box-shadow:0 5px 9px -2px #000a}
+.case .card.top{background:radial-gradient(ellipse at 50% 0,#fffdf0 30%,#ffe58a);box-shadow:0 0 22px #ffd54a99}
+.case .card:hover{transform:translateY(-4px);box-shadow:0 0 0 2px #fff,0 8px 22px #9fd6ffaa}
+/* ein Boden pro Reihe: Glasfläche in Perspektive, helle Kante, seitliche Halter */
+.shelf{position:absolute;left:-14px;right:-14px;height:26px;margin-top:-10px;pointer-events:none}
+.shelf i{position:absolute;left:0;right:0;top:0;height:20px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 100%,0 100%);background:linear-gradient(105deg,transparent 12%,#ffffff40 18%,transparent 26%,transparent 62%,#ffffff33 66%,#ffffff1a 70%,transparent 76%),linear-gradient(#8fd8ff14,#a8e6ff66)}
+.shelf b{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:0 0 3px 3px;background:linear-gradient(#f4fffd 0 1px,#8fe3d8cc 1px,#3f9e9acc);box-shadow:0 6px 18px 2px #6fe8dc55}
+.shelf::before,.shelf::after{content:"";position:absolute;top:15px;width:8px;height:16px;border-radius:3px;background:linear-gradient(90deg,#f4f6fa,#8d99ae 55%,#5d6880);box-shadow:0 3px 5px #0008;z-index:1}
+.shelf::before{left:-4px}.shelf::after{right:-4px}
+@media(max-width:700px){.case{padding:18px 10px 30px;border-width:3px;border-bottom-width:6px}.case .grid{column-gap:8px;row-gap:42px}.shelf{left:-6px;right:-6px}.shelf::before,.shelf::after{width:6px}.shelf::before{left:-3px}.shelf::after{right:-3px}}
+/* Kategorie-Farbe als schmaler Streifen links */
+.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 4px 4px 0;background:var(--k)}
+td:first-child{box-shadow:inset 5px 0 0 var(--k)}
+.cats{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:12px;color:#66728a}
+.cats i{display:inline-block;width:5px;height:13px;border-radius:2px;margin-right:5px;vertical-align:-2px}
+/* Ehrenplatz */
+.case .grid.podium{grid-template-columns:repeat(3,minmax(0,250px));grid-auto-rows:auto;justify-content:center;align-items:end;margin-bottom:52px}
+.podium .p1{order:2}.podium .p2{order:1}.podium .p3{order:3}
+.podium .p1 .img{height:240px}.podium .p2 .img{height:205px}
+.podium .card .price{margin-top:8px}
+.case .card.p1{background:radial-gradient(ellipse at 50% 0,#fffbe0 25%,#f7cf45);outline:3px solid #e0a800;box-shadow:0 0 28px #ffd54acc}
+.case .card.p2{background:radial-gradient(ellipse at 50% 0,#fff 25%,#c9d0db);outline:3px solid #9aa5b5;box-shadow:0 0 20px #dbe4f0aa}
+.case .card.p3{background:radial-gradient(ellipse at 50% 0,#fff1e4 25%,#dea172);outline:3px solid #b8733f;box-shadow:0 0 20px #e0a070aa}
+.rank.r2{background:#b9c2cf}.rank.r3{background:#cf8a55}
+/* Dunkelmodus-Schalter */
+.theme{margin-left:auto;background:#ffffff1f;border-color:#ffffff66;color:#fff;white-space:nowrap}
+body.dark{background:#080d18;color:#e6ebf5;color-scheme:dark}
+body.dark header{background:linear-gradient(135deg,#050a16,#14294f)}
+body.dark .stat,body.dark .tile,body.dark .wrap,body.dark dialog{background:#141d31;color:#e6ebf5}
+body.dark .stat span,body.dark .stat small,body.dark .sub,body.dark .cats,body.dark .when,body.dark th,body.dark td{color:#9fabc4}
+body.dark input,body.dark select,body.dark button:not(.head):not(.theme){background:#141d31;border-color:#35415e;color:#e6ebf5}
+body.dark a{color:#7db4ff}body.dark .jump a{color:#fff}
+body.dark .ring div{background:#141d31}
+body.dark .legend li,body.dark td{border-color:#2a3550}
+body.dark .tile.stale,body.dark .tile.stale .ring div{background:#3a1a20}
+body.dark tr.top{background:#3a3214}
+body.dark .navbar{background:#080d18f2}
+body.dark .case{background:radial-gradient(ellipse 80% 260px at 50% 0,#27406b 0,transparent 100%),linear-gradient(#0c1426,#04070e);border-color:#4a556e;border-bottom-color:var(--c)}
+body.dark .card{background:#18223a}
+body.dark .case .card{background:linear-gradient(#202d4b,#141d31)}
+body.dark .case .card.top{background:linear-gradient(#4a3d10,#1d1f2b)}
+body.dark .case .card.p1{background:linear-gradient(#6b5612,#221f22)}
+body.dark .case .card.p2{background:linear-gradient(#4a5468,#171e30)}
+body.dark .case .card.p3{background:linear-gradient(#5e3a22,#1d1b26)}
+body.dark dialog .card{background:none}
+body.dark .card .name,body.dark .tname{color:#f1f4fb}
+body.dark .card .img,body.dark td .img{background:radial-gradient(ellipse at 50% 30%,#fff 55%,#cfd8ea);border-radius:10px}
+body.dark .up{color:#5fd68a}body.dark .down{color:#ff7b7b}
+.tag{color:#1c2433}
+@media(max-width:700px){
+ .theme{width:auto;min-width:44px;padding:8px}.theme span{display:none}
+ .case .grid.podium{grid-template-columns:1fr 1fr;justify-content:stretch;margin-bottom:42px}
+ .podium .p1{order:0;grid-column:1/-1}.podium .p2,.podium .p3{order:0}
+ .podium .p1 .img{height:200px}.podium .p2 .img,.podium .p3 .img{height:135px}
+}
+/* Plätze 4 bis 10 ruhig halten, damit die ersten drei herausstechen */
+#ebene0 .grid:not(.podium) .card.top{background:radial-gradient(ellipse at 50% 0,#fff 45%,#e4ebf7);box-shadow:0 5px 9px -2px #000a;outline-width:1px}
+body.dark #ebene0 .grid:not(.podium) .card.top{background:linear-gradient(#202d4b,#141d31)}
+body.dark .card .img{margin-top:24px}
+body.dark #more,body.dark .tile::after{color:#7db4ff}
+.navbar{background-clip:border-box}
+@media(max-width:700px){.navbar{background:#eef1f6}body.dark .navbar{background:#080d18}}
 </style></head><body>
-<header><img src="apple-touch-icon.png" alt=""><div><h1>Maxis Minifiguren Sammlung</h1><p>Meine Vitrine in drei Ebenen</p></div></header>
+<script>try{if(localStorage.getItem("dunkel")=="1")document.body.classList.add("dark")}catch(e){}</script>
+<header><img src="apple-touch-icon.png" alt=""><div><h1>Maxis Minifiguren Sammlung</h1><p>Meine Vitrine in drei Ebenen</p></div><button class="theme" id="theme"></button></header>
 <aside class="tile" id="tile"></aside>
 <main>
 <div class="stats" id="stats"></div>
@@ -129,7 +212,8 @@ footer{color:#66728a;font-size:12px;margin-top:22px}
 <select id="sort"><option value="">Reihenfolge wie in der Vitrine</option><option value="price-">Preis absteigend</option><option value="price+">Preis aufsteigend</option><option value="name+">Name A–Z</option><option value="id+">ID</option><option value="set+">Set-Nummer</option><option value="diff-">Größter Preisanstieg</option><option value="diff+">Größter Preisrückgang</option></select>
 <button id="view">Als Liste anzeigen</button>
 </div>
-<div class="navbar"><nav class="jump" id="jump"></nav><div class="key"><span class="dot"></span>Neu<span class="dot u"></span>Gebraucht</div></div>
+<div class="navbar"><nav class="jump" id="jump"></nav><div class="key"><span class="dot"></span>Neu<span class="dot u"></span>Gebraucht<span class="sub">· Karte antippen für Details</span></div></div>
+<div class="cats" id="cats"></div>
 <div id="out"></div>
 <footer>Diese Seite nutzt die BrickLink-API, wird aber nicht von BrickLink, Inc. unterstützt oder zertifiziert.</footer>
 </main>
@@ -137,6 +221,8 @@ footer{color:#66728a;font-size:12px;margin-top:22px}
 const $=id=>document.getElementById(id);
 const LEVELS=[[1,"Oberste Ebene","#6fae3f"],[2,"Mittlere Ebene","#1577c9"],[3,"Unterste Ebene","#d99a00"]];
 let DATA=[], updated=null, list=false;
+const FARBEN={"Clones":"#00b0f0","Jedi":"#00b050","Imperium / Sith":"#ff3300","Rebels":"#7030a0","Separatisten":"#ed7d31","Sonstige":"#8a93a8"};
+const farbe=d=>FARBEN[d.cat]||FARBEN.Sonstige;
 let closed=new Set();
 try{closed=new Set(JSON.parse(localStorage.getItem("zu")||"[]"))}catch(e){}
 const keep=()=>{try{localStorage.setItem("zu",JSON.stringify([...closed]))}catch(e){}};
@@ -183,20 +269,21 @@ function render(){
   const url=d=>`https://www.bricklink.com/v2/catalog/catalogitem.page?M=${encodeURIComponent(d.id)}`;
   const link=(d,inner)=>`<a href="${url(d)}" target="_blank" rel="noopener">${inner}</a>`;
   const img=d=>link(d,`<img class="img" loading="lazy" src="https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(d.id)}.png" alt="${esc(d.id)}">`);
-  const badge=d=>rank.has(d)?`<span class="rank">Top ${rank.get(d)}</span>`:"";
+  const badge=d=>rank.has(d)?`<span class="rank r${rank.get(d)}">Top ${rank.get(d)}</span>`:"";
   const tag=d=>d.status=="own"?'<span class="tag own">Set im Besitz</span>':d.status=="only"?'<span class="tag only">Nur in diesem Set</span>':'<span class="tag open-set">Set Unbestimmt</span>';
   const cond=d=>(d.cond=="N"?"Neu":"Gebraucht")+(d.note?` (${esc(d.note)})`:"");
-  const note=d=>d.src=="bl"?"":`<div class="sub">${d.src=="none"?"kein Angebot in DE, Excel-Preis":"Excel-Preis"}</div>`;
+  const note=d=>d.src=="bl"?"":`<div class="sub">${d.src=="none"?"Excel (kein DE-Angebot)":"Excel-Preis"}</div>`;
   const day=t=>t.slice(8,10)+"."+t.slice(5,7)+".";
   const change=d=>!d.diff?"":`<div class="diff ${d.diff>0?"up":"down"}">${d.diff>0?"▲ +":"▼ −"}${eur(Math.abs(d.diff))} seit ${day(d.since)}</div>`;
   const where=d=>s?`<div class="sub">${LEVELS[(d.level||1)-1][1]}</div>`:"";
-  const card=d=>`<article class="card ${rank.has(d)?"top":""}">${badge(d)}<span class="dot ${d.cond=="U"?"u":""}" role="img" aria-label="${cond(d)}" title="${cond(d)}"></span>${img(d)}<div class="id">${link(d,esc(d.id))}</div><div class="name">${esc(d.name)}</div><div class="price">${eur(d.price)}</div>${change(d)}${note(d)}${where(d)}<div class="sub">${[d.note?esc(d.note):"",d.set?"Set "+esc(d.set):""].filter(Boolean).join(" · ")}</div>${tag(d)}</article>`;
-  const row=d=>`<tr class="${rank.has(d)?"top":""}"><td>${img(d)}</td><td class="id">${link(d,esc(d.id))}</td><td>${badge(d)} <span class="tname">${esc(d.name)}</span><div class="sub">${esc(d.cat)}</div>${where(d)}</td><td>${cond(d)}</td><td>${d.set?esc(d.set):"–"}<br>${tag(d)}</td><td class="num">${eur(d.price)}${change(d)}${note(d)}</td></tr>`;
+  const card=(d,extra="")=>`<article class="card ${rank.has(d)?"top":""} ${extra}" style="--k:${farbe(d)}" tabindex="0">${badge(d)}<span class="dot ${d.cond=="U"?"u":""}" role="img" aria-label="${cond(d)}" title="${cond(d)}"></span>${img(d)}<div class="id">${link(d,esc(d.id))}</div><div class="name">${esc(d.name)}</div><div class="price">${eur(d.price)}</div>${change(d)}${note(d)}${where(d)}<div class="sub more">${cond(d)}${d.set?" · Set "+esc(d.set):""}</div><div class="sub more">${esc(d.cat)} · ${LEVELS[(d.level||1)-1][1]}</div>${tag(d)}</article>`;
+  const row=d=>`<tr class="${rank.has(d)?"top":""}" style="--k:${farbe(d)}"><td>${img(d)}</td><td class="id">${link(d,esc(d.id))}</td><td>${badge(d)} <span class="tname">${esc(d.name)}</span><div class="sub">${esc(d.cat)}</div>${where(d)}</td><td>${cond(d)}</td><td>${d.set?esc(d.set):"–"}<br>${tag(d)}</td><td class="num">${eur(d.price)}${change(d)}${note(d)}</td></tr>`;
 
   const figures=part=>list
     ?`<div class="wrap"><table><thead><tr><th>Bild</th><th>Item-Nr.</th><th>Beschreibung</th><th>Zustand</th><th>Aus Set</th><th>Preis</th></tr></thead><tbody>${part.map(row).join("")}</tbody></table></div>`
-    :`<div class="grid">${part.map(card).join("")}</div>`;
+    :`<div class="grid">${part.map(d=>card(d)).join("")}</div>`;
   const count=(part,all)=>`${part.length<all.length?part.length+" von ":""}${all.length} Figuren · ${eur(sum(all))}`;
+  $("cats").innerHTML=Object.keys(FARBEN).filter(c=>DATA.some(d=>d.cat==c)).map(c=>`<span><i style="background:${FARBEN[c]}"></i>${c}</span>`).join("");
   $("jump").hidden=!!s;
   if(s){
     const label=$("sort").selectedOptions[0].text;
@@ -206,7 +293,14 @@ function render(){
   }
   const filtering=!!(q||cat||st);   // bei Suche und Filtern sind alle Ebenen offen
   $("jump").innerHTML=LEVELS.map(([l,t,c])=>`<a href="#ebene${l}" data-level="${l}" style="--c:${c}">${t}</a>`).join("");
-  $("out").innerHTML=LEVELS.map(([l,title,color])=>{
+  // Ehrenplatz nur in der normalen Ansicht, nicht bei Suche, Filter oder Sortierung
+  let honor="";
+  if(!filtering&&!list){
+    const best=[...rank.keys()], open=!closed.has(0);
+    const body=!open?"":`<div class="case"><div class="grid podium">${best.slice(0,3).map((d,i)=>card(d,"p"+(i+1))).join("")}</div><div class="grid">${best.slice(3).map(d=>card(d)).join("")}</div></div>`;
+    honor=`<section id="ebene0" style="--c:#ffcd03"><h2 class="h"><button class="head" data-level="0" aria-expanded="${open}"><span class="t">${open?"▾":"▸"} 🏆 Ehrenplatz: Top 10</span><span class="n">${best.length} Figuren · ${eur(sum(best))}</span></button></h2>${body}</section>`;
+  }
+  $("out").innerHTML=honor+LEVELS.map(([l,title,color])=>{
     const all=DATA.filter(d=>(d.level||1)==l), part=hits.filter(d=>(d.level||1)==l);
     const open=filtering||!closed.has(l);
     const body=!open?"":`<div class="case">${part.length?figures(part):"<p>Auf dieser Ebene passt keine Figur zur Auswahl.</p>"}</div>`;
@@ -225,6 +319,17 @@ $("jump").addEventListener("click",e=>{
   e.preventDefault(); const l=+a.dataset.level;
   closed.delete(l); keep(); render(); $("ebene"+l).scrollIntoView();
 });
+function theme(){
+  const dark=document.body.classList.contains("dark");
+  $("theme").innerHTML=dark?'☀️<span> Hell</span>':'🌙<span> Dunkel</span>';
+  $("theme").setAttribute("aria-label",dark?"Hellen Modus einschalten":"Dunkelmodus einschalten");
+}
+$("theme").onclick=()=>{
+  const dark=document.body.classList.toggle("dark");
+  try{localStorage.setItem("dunkel",dark?"1":"0")}catch(e){}
+  theme();
+};
+theme();
 $("more").onclick=()=>{
   const open=$("stats").classList.toggle("open");
   $("more").textContent=open?"Weniger anzeigen":"Mehr Zahlen anzeigen";
@@ -242,5 +347,22 @@ async function load(){
   }catch(e){if(!DATA.length)$("out").textContent="Die Daten konnten nicht geladen werden."}
 }
 $("tile").onclick=()=>$("tile").classList.toggle("open");
+// Glasböden: unter jede Kartenreihe genau einen Boden über die ganze Breite legen
+function shelves(grid){
+  grid.querySelectorAll(".shelf").forEach(e=>e.remove());
+  const bottoms=new Set([...grid.querySelectorAll(".card")].map(c=>c.offsetTop+c.offsetHeight));
+  bottoms.forEach(y=>grid.insertAdjacentHTML("beforeend",`<div class="shelf" style="top:${y}px" aria-hidden="true"><i></i><b></b></div>`));
+}
+const sizes=new ResizeObserver(entries=>entries.forEach(e=>e.target.isConnected&&shelves(e.target)));
+new MutationObserver(()=>{sizes.disconnect();$("out").querySelectorAll(".grid").forEach(g=>sizes.observe(g))}).observe($("out"),{childList:true});
+// Große Ansicht: Bild und Nummer bleiben Links, der Rest der Karte öffnet die Details
+const box=document.createElement("dialog"); document.body.append(box);
+function details(card){
+  box.innerHTML=card.outerHTML.replace(' tabindex="0"',"")+`<p><a target="_blank" rel="noopener" href="${card.querySelector("a").href}">Bei BrickLink ansehen</a></p><form method="dialog"><button>Schließen</button></form>`;
+  box.showModal();
+}
+$("out").addEventListener("click",e=>{const c=e.target.closest(".card"); if(c&&!e.target.closest("a"))details(c)});
+$("out").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches(".card"))details(e.target)});
+box.addEventListener("click",e=>{if(e.target==box)box.close()});
 load(); setInterval(load,15*60*1000);
 </script></body></html>

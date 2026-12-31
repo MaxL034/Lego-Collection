@@ -24,7 +24,12 @@ def farbe(c):
 def excel_lesen(datei="sammlung.xlsx"):
     blatt = openpyxl.load_workbook(datei, data_only=True).worksheets[0]
     figuren = []
+    ebene = 1                                       # Vitrinen-Ebene
     for r in range(6, blatt.max_row + 1):           # Zeile 5 ist die Kopfzeile
+        zelle = blatt[f"B{r}"]
+        markierung = farbe(zelle.fill.fgColor) if zelle.fill.fill_type else None
+        if markierung == "FF92D050":                # grüne Zeile: ab hier mittlere Ebene
+            ebene = 2
         nummer = blatt[f"C{r}"].value
         if not nummer:
             continue
@@ -43,7 +48,10 @@ def excel_lesen(datei="sammlung.xlsx"):
             "price": round(float(preis), 2) if isinstance(preis, (int, float)) else 0,
             "cat": KATEGORIEN.get(farbe(blatt[f"B{r}"].font.color), "Sonstige"),
             "src": "excel",
+            "level": ebene,
         })
+        if markierung == "FF0070C0":                # blaue Zeile: letzte Figur der mittleren Ebene
+            ebene = 3
     return figuren
 
 
@@ -104,7 +112,8 @@ def main():
             f["price"], f["src"] = eintrag["price"], "bl"
 
     Path("site").mkdir(exist_ok=True)
-    shutil.copy("index.html", "site/index.html")
+    for name in ("index.html", "favicon.png", "apple-touch-icon.png"):
+        shutil.copy(name, f"site/{name}")
     Path("site/data.json").write_text(
         json.dumps({"updated": stand["updated"], "figures": figuren}, ensure_ascii=False), encoding="utf-8")
     print(len(figuren), "Figuren in site/ geschrieben.")

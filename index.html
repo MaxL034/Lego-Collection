@@ -1,100 +1,145 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meine Minifiguren-Sammlung</title>
+<title>Maxis Minifiguren Sammlung</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#10264d">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f3f5;color:#222;font:14px/1.4 Arial,Helvetica,sans-serif}
-header{background:#0d47a1;color:#fff;padding:14px 16px;border-bottom:4px solid #ffcd03}
-header h1{margin:0;font-size:20px}header div{font-size:12px;opacity:.85}
-main{max-width:1150px;margin:0 auto;padding:16px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.stat{background:#fff;border:1px solid #d5d8dd;padding:10px 12px}
-.stat span{display:block;color:#666;font-size:12px}.stat b{font-size:20px}.stat small{display:block;color:#666}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
-input[type=search],select,button,.btn{font:inherit;padding:6px 9px;border:1px solid #bbc0c7;background:#fff;border-radius:3px;cursor:pointer}
-input[type=search]{flex:1;min-width:200px;cursor:text}
-.wrap{overflow-x:auto;background:#fff;border:1px solid #d5d8dd}
-table{width:100%;border-collapse:collapse;min-width:720px}
-th{background:#e4e7ec;text-align:left;padding:8px;font-size:12px;cursor:pointer;white-space:nowrap;user-select:none}
-td{padding:6px 8px;border-top:1px solid #e4e7ec;vertical-align:middle}
-tbody tr:hover{background:#eef4ff}
-tr.top,.card.top{background:#fff6cc}
-.img{width:64px;height:76px;object-fit:contain;display:block}
-a{color:#0b58c4;text-decoration:none}a:hover{text-decoration:underline}
-.num{text-align:right;white-space:nowrap;font-weight:bold}
-.rank{display:inline-block;background:#e0a800;color:#000;border-radius:3px;font-size:11px;font-weight:bold;padding:1px 6px;margin-bottom:3px}
-.sub{color:#666;font-size:12px}
-.tag{display:inline-block;font-size:12px;padding:2px 7px;border-radius:10px;white-space:nowrap}
-.own{background:#ffe699}.only{background:#a9d18e}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-.card{background:#fff;border:1px solid #d5d8dd;padding:8px;text-align:center}
-.card.top{border:2px solid #e0a800}.card .img{width:100%;height:130px}
-.hidden{display:none}
-footer{color:#666;font-size:12px;margin-top:12px}
+html{scroll-behavior:smooth}
+body{margin:0;background:#eef1f6;color:#1c2433;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-right:240px}
+header{background:linear-gradient(135deg,#10264d,#1d4f9e);color:#fff;padding:28px 24px;border-bottom:5px solid #ffcd03;display:flex;gap:16px;align-items:center}
+header img{width:56px;height:56px}header h1{margin:0;font-size:30px;letter-spacing:.3px}header p{margin:2px 0 0;opacity:.8}
+main{max-width:1250px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 4px #10264d1a}
+.stat span{display:block;color:#66728a;font-size:12px}.stat b{font-size:22px}.stat small{display:block;color:#66728a}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+input,select,button{font:inherit;color:inherit;padding:8px 11px;border:1px solid #c6cddb;background:#fff;border-radius:8px}
+select,button{cursor:pointer}input{flex:1;min-width:210px}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{text-decoration:none;color:#fff;background:var(--c);padding:5px 13px;border-radius:20px;font-weight:600;font-size:13px}
+section{margin-top:26px;scroll-margin-top:10px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;background:#10264d;color:#fff;padding:12px 18px;border-radius:14px 14px 0 0;border-left:8px solid var(--c)}
+.head h2{margin:0;font-size:19px}.head span{opacity:.85}
+.case{background:linear-gradient(#dbe6f5,#f6f9fd);border:2px solid #10264d;border-top:0;border-bottom:10px solid var(--c);border-radius:0 0 14px 14px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.card{position:relative;background:#fff;border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 2px 6px #10264d22;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 18px #10264d33}
+.card.top{background:linear-gradient(#fff3bd,#fff 65%);outline:2px solid #e0a800}
+.card .img{width:100%;height:140px;margin-top:14px}
+.card .name{font-size:13px;margin:6px 0;flex:1}
+.card .price{font-size:20px;font-weight:700}
+.img{object-fit:contain;display:block}
+a{color:#1259c3;text-decoration:none}a:hover{text-decoration:underline}
+.rank{display:inline-block;background:#e0a800;color:#1c2433;border-radius:6px;font-size:11px;font-weight:700;padding:2px 7px}
+.card .rank{position:absolute;top:8px;left:8px}
+.sub{color:#66728a;font-size:12px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:10px;margin-top:5px;white-space:nowrap}
+.own{background:#ffe699}.only{background:#b9dca0}
+.wrap{overflow-x:auto;background:#fff;border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{text-align:left;font-size:12px;color:#66728a;padding:9px}
+td{padding:7px 9px;border-top:1px solid #e3e8f1}
+tr.top{background:#fff6cc}td .img{width:56px;height:68px}
+.num{text-align:right;font-weight:700;white-space:nowrap}
+.tile{position:fixed;right:18px;top:50%;transform:translateY(-50%);width:204px;background:#fff;border-radius:18px;padding:18px 14px;text-align:center;box-shadow:0 8px 28px #10264d33;border-top:6px solid #ffcd03;z-index:5}
+.tile h3{margin:0 0 12px;font-size:15px}
+.ring{width:124px;height:124px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center}
+.ring div{width:96px;height:96px;border-radius:50%;background:#fff;display:flex;flex-direction:column;justify-content:center}
+.ring b{font-size:24px;line-height:1.1}
+.legend{list-style:none;margin:0;padding:0;font-size:12px}
+.legend li{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px solid #e3e8f1}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.when{margin-top:10px;font-size:12px;color:#66728a}
+footer{color:#66728a;font-size:12px;margin-top:22px}
+@media(min-width:1001px){header{margin-right:-240px}}
+@media(max-width:1000px){
+ body{padding:0 0 92px}
+ .tile{top:auto;bottom:0;right:0;left:0;width:auto;transform:none;border-radius:16px 16px 0 0;padding:8px 12px;display:flex;align-items:center;justify-content:center;gap:14px}
+ .tile h3,.legend{display:none}
+ .ring{width:62px;height:62px;margin:0}.ring div{width:50px;height:50px}.ring b{font-size:14px}.ring small{display:none}
+ .when{margin:0;text-align:left}
+}
+@media(max-width:500px){header h1{font-size:22px}main{padding:12px}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.case{padding:8px}}
 </style></head><body>
-<header><h1>Meine Minifiguren-Sammlung</h1><div id="stand"></div></header>
+<header><img src="apple-touch-icon.png" alt=""><div><h1>Maxis Minifiguren Sammlung</h1><p>Meine Vitrine in drei Ebenen</p></div></header>
+<aside class="tile" id="tile"></aside>
 <main>
 <div class="stats" id="stats"></div>
 <div class="bar">
 <input type="search" id="q" placeholder="Suche nach Name, ID oder Set">
 <select id="cat"><option value="">Alle Kategorien</option></select>
 <select id="st"><option value="">Alle Set-Angaben</option><option value="own">Set im Besitz</option><option value="only">Nur in diesem Set enthalten</option><option value="none">Ohne Markierung</option><option value="top">Nur Top 10</option></select>
-<select id="sort"><option value="">Reihenfolge wie in Excel</option><option value="price-">Preis absteigend</option><option value="price+">Preis aufsteigend</option><option value="name+">Name A–Z</option><option value="id+">ID</option><option value="set+">Set-Nummer</option></select>
-<button id="view">Galerie</button>
+<select id="sort"><option value="">Reihenfolge wie in der Vitrine</option><option value="price-">Preis absteigend</option><option value="price+">Preis aufsteigend</option><option value="name+">Name A–Z</option><option value="id+">ID</option><option value="set+">Set-Nummer</option></select>
+<button id="view">Als Liste anzeigen</button>
 </div>
+<nav class="jump" id="jump"></nav>
 <div id="out"></div>
-<footer id="foot"></footer>
+<footer>Diese Seite nutzt die BrickLink-API, wird aber nicht von BrickLink, Inc. unterstützt oder zertifiziert.</footer>
 </main>
 <script>
-let DATA=[], updated=null;
 const $=id=>document.getElementById(id);
+const LEVELS=[[1,"Oberste Ebene","#6fae3f"],[2,"Mittlere Ebene","#1577c9"],[3,"Unterste Ebene","#d99a00"]];
+let DATA=[], updated=null, list=false;
 const eur=v=>v.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let gallery=false;
-const price=d=>d.price;
-const when=t=>new Date(t).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Berlin"});
+const sum=a=>a.reduce((s,d)=>s+Math.round(d.price*100),0)/100;
 
-function render(){
-  const ranked=[...DATA].sort((a,b)=>price(b)-price(a));
-  const rank=new Map(ranked.slice(0,10).map((d,i)=>[d,i+1]));
-  const total=DATA.reduce((s,d)=>s+Math.round(price(d)*100),0)/100;
-  const top=ranked.slice(0,10).reduce((s,d)=>s+price(d),0);
-  const n=f=>DATA.filter(f).length;
+function overview(rank){
+  const n=f=>DATA.filter(f).length, total=sum(DATA), top=[...rank.keys()];
   $("stats").innerHTML=[
     ["Figuren",DATA.length,`${n(d=>d.cond=="N")} neu · ${n(d=>d.cond=="U")} gebraucht`],
-    ["Gesamtwert",eur(total),""],
+    ["Gesamtwert",eur(total),"aller Figuren"],
     ["Durchschnitt",eur(total/DATA.length),"pro Figur"],
-    ["Teuerste Figur",eur(price(ranked[0])),esc(ranked[0].id)],
-    ["Wert der Top 10",eur(top),Math.round(top/total*100)+" % vom Gesamtwert"],
+    ["Teuerste Figur",eur(top[0].price),esc(top[0].id)],
+    ["Wert der Top 10",eur(sum(top)),Math.round(sum(top)/total*100)+" % vom Gesamtwert"],
     ["Set im Besitz",n(d=>d.status=="own"),"Figuren"],
     ["Nur in diesem Set",n(d=>d.status=="only"),"Figuren"]
   ].map(([a,b,c])=>`<div class="stat"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join("");
-  const live=n(d=>d.src=="bl");
-  $("stand").textContent=live?`Günstigste Angebote bei Händlern in Deutschland (ohne Versand) · ${live} von ${DATA.length} Preisen von BrickLink, zuletzt geprüft ${when(updated)}`:"Noch keine BrickLink-Preise: angezeigt werden die Preise aus der Excel-Datei";
-  const q=$("q").value.trim().toLowerCase(), cat=$("cat").value, st=$("st").value;
-  let list=DATA.filter(d=>(!q||`${d.name} ${d.id} ${d.set}`.toLowerCase().includes(q))&&(!cat||d.cat==cat)&&
-    (!st||(st=="top"?rank.has(d):st=="none"?!d.status:d.status==st)));
-  const s=$("sort").value;
-  if(s){const k=s.slice(0,-1),dir=s.endsWith("+")?1:-1;
-    list.sort((a,b)=>dir*(k=="price"?price(a)-price(b):a[k].localeCompare(b[k],"de",{numeric:true})))}
 
-  const link=d=>`https://www.bricklink.com/v2/catalog/catalogitem.page?M=${encodeURIComponent(d.id)}`;
-  const img=d=>`<a href="${link(d)}" target="_blank" rel="noopener"><img class="img" loading="lazy" src="https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(d.id)}.png" alt="${esc(d.id)}"></a>`;
-  const badge=d=>rank.has(d)?`<span class="rank">Top ${rank.get(d)}</span><br>`:"";
-  const tag=d=>d.status=="own"?'<span class="tag own">Set im Besitz</span>':d.status=="only"?'<span class="tag only">Nur in diesem Set</span>':"";
-  const cond=d=>(d.cond=="N"?"Neu":"Gebraucht")+(d.note?`<div class="sub">${esc(d.note)}</div>`:"");
-  const set=d=>d.set?esc(d.set):"–";
-  const note=d=>d.src=="bl"?"":`<div class="sub">${d.src=="none"?"kein Angebot in DE, Excel-Preis":"Excel-Preis"}</div>`;
-
-  $("out").innerHTML=!list.length?"<p>Keine Figur gefunden.</p>":gallery
-   ?`<div class="grid">${list.map(d=>`<div class="card ${rank.has(d)?"top":""}">${badge(d)}${img(d)}<a href="${link(d)}" target="_blank" rel="noopener">${esc(d.id)}</a><div>${esc(d.name)}</div><div><b>${eur(price(d))}</b>${note(d)}</div><div class="sub">${d.cond=="N"?"Neu":"Gebraucht"} · Set ${set(d)}</div>${tag(d)}</div>`).join("")}</div>`
-   :`<div class="wrap"><table><thead><tr><th>Bild</th><th data-s="id+">Item-Nr.</th><th data-s="name+">Beschreibung</th><th>Zustand</th><th data-s="set+">Aus Set</th><th data-s="price-">Preis</th></tr></thead><tbody>${list.map(d=>`<tr class="${rank.has(d)?"top":""}"><td>${img(d)}</td><td><a href="${link(d)}" target="_blank" rel="noopener">${esc(d.id)}</a></td><td>${badge(d)}${esc(d.name)}<div class="sub">${d.cat}</div></td><td>${cond(d)}</td><td>${set(d)}<br>${tag(d)}</td><td class="num">${eur(price(d))}${note(d)}</td></tr>`).join("")}</tbody></table></div>`;
-  $("foot").textContent=`${list.length} von ${DATA.length} Figuren angezeigt. Diese Seite nutzt die BrickLink-API, wird aber nicht von BrickLink, Inc. unterstützt oder zertifiziert.`;
+  const live=n(d=>d.src=="bl"), none=n(d=>d.src=="none"), excel=DATA.length-live-none;
+  const a=live/DATA.length*100, b=a+none/DATA.length*100;
+  const when=updated?new Date(updated).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Berlin"}):"noch nie";
+  const row=(c,t,v)=>`<li><span><i style="background:${c}"></i>${t}</span><b>${v}</b></li>`;
+  $("tile").innerHTML=`<h3>Aktuelle Preise</h3>
+   <div class="ring" style="background:conic-gradient(#3da35d 0 ${a}%,#f0a020 ${a}% ${b}%,#c6cddb ${b}% 100%)"><div><b>${live}</b><small>von ${DATA.length}</small></div></div>
+   <ul class="legend">${row("#3da35d","von BrickLink",live)}${row("#f0a020","kein Angebot",none)}${row("#c6cddb","aus Excel",excel)}</ul>
+   <div class="when">Zuletzt geprüft<br><b>${when}</b><br>Günstigste Angebote in DE, ohne Versand</div>`;
 }
 
-$("out").addEventListener("click",e=>{const s=e.target.dataset?.s;if(s){$("sort").value=(s=="price-"&&$("sort").value=="price-")?"price+":s;render()}});
+function render(){
+  if(!DATA.length)return;
+  const rank=new Map([...DATA].sort((a,b)=>b.price-a.price).slice(0,10).map((d,i)=>[d,i+1]));
+  overview(rank);
+  const q=$("q").value.trim().toLowerCase(), cat=$("cat").value, st=$("st").value, s=$("sort").value;
+  const hits=DATA.filter(d=>(!q||`${d.name} ${d.id} ${d.set}`.toLowerCase().includes(q))&&(!cat||d.cat==cat)&&
+    (!st||(st=="top"?rank.has(d):st=="none"?!d.status:d.status==st)));
+  if(s){const k=s.slice(0,-1),dir=s.endsWith("+")?1:-1;
+    hits.sort((a,b)=>dir*(k=="price"?a.price-b.price:a[k].localeCompare(b[k],"de",{numeric:true})))}
+
+  const url=d=>`https://www.bricklink.com/v2/catalog/catalogitem.page?M=${encodeURIComponent(d.id)}`;
+  const link=(d,inner)=>`<a href="${url(d)}" target="_blank" rel="noopener">${inner}</a>`;
+  const img=d=>link(d,`<img class="img" loading="lazy" src="https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(d.id)}.png" alt="${esc(d.id)}">`);
+  const badge=d=>rank.has(d)?`<span class="rank">Top ${rank.get(d)}</span>`:"";
+  const tag=d=>d.status=="own"?'<span class="tag own">Set im Besitz</span>':d.status=="only"?'<span class="tag only">Nur in diesem Set</span>':"";
+  const cond=d=>(d.cond=="N"?"Neu":"Gebraucht")+(d.note?` (${esc(d.note)})`:"");
+  const note=d=>d.src=="bl"?"":`<div class="sub">${d.src=="none"?"kein Angebot in DE, Excel-Preis":"Excel-Preis"}</div>`;
+  const card=d=>`<article class="card ${rank.has(d)?"top":""}">${badge(d)}${img(d)}${link(d,esc(d.id))}<div class="name">${esc(d.name)}</div><div class="price">${eur(d.price)}</div>${note(d)}<div class="sub">${cond(d)}${d.set?" · Set "+esc(d.set):""}</div>${tag(d)}</article>`;
+  const row=d=>`<tr class="${rank.has(d)?"top":""}"><td>${img(d)}</td><td>${link(d,esc(d.id))}</td><td>${badge(d)} ${esc(d.name)}<div class="sub">${esc(d.cat)}</div></td><td>${cond(d)}</td><td>${d.set?esc(d.set):"–"}<br>${tag(d)}</td><td class="num">${eur(d.price)}${note(d)}</td></tr>`;
+
+  $("jump").innerHTML=LEVELS.map(([l,t,c])=>`<a href="#ebene${l}" style="--c:${c}">${t}</a>`).join("");
+  $("out").innerHTML=LEVELS.map(([l,title,color])=>{
+    const all=DATA.filter(d=>(d.level||1)==l), part=hits.filter(d=>(d.level||1)==l);
+    const body=!part.length?"<p>Auf dieser Ebene passt keine Figur zur Auswahl.</p>":list
+      ?`<div class="wrap"><table><thead><tr><th>Bild</th><th>Item-Nr.</th><th>Beschreibung</th><th>Zustand</th><th>Aus Set</th><th>Preis</th></tr></thead><tbody>${part.map(row).join("")}</tbody></table></div>`
+      :`<div class="grid">${part.map(card).join("")}</div>`;
+    return `<section id="ebene${l}" style="--c:${color}"><div class="head"><h2>${title}</h2><span>${part.length<all.length?part.length+" von ":""}${all.length} Figuren · ${eur(sum(all))}</span></div><div class="case">${body}</div></section>`;
+  }).join("");
+}
+
 ["q","cat","st","sort"].forEach(i=>$(i).addEventListener("input",render));
-$("view").onclick=()=>{gallery=!gallery;$("view").textContent=gallery?"Liste":"Galerie";render()};
+$("view").onclick=()=>{list=!list;$("view").textContent=list?"Als Galerie anzeigen":"Als Liste anzeigen";render()};
 async function load(){
   try{
     const r=await fetch("data.json",{cache:"no-store"}); if(!r.ok)throw 0;

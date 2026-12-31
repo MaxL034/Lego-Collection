@@ -3,7 +3,7 @@ import json
 import os
 import shutil
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import openpyxl
@@ -64,6 +64,10 @@ def excel_lesen(datei="sammlung.xlsx"):
     return figuren
 
 
+def vor_tagen(tage):
+    return (datetime.now(timezone.utc).date() - timedelta(days=tage)).isoformat()
+
+
 def preise_holen(figuren, cache):
     """Ergänzt den Cache um aktuelle Preise. Gibt True zurück, wenn etwas abgefragt wurde."""
     werte = [os.environ.get(n, "").strip() for n in SCHLUESSEL]
@@ -93,7 +97,12 @@ def preise_holen(figuren, cache):
                 raise ValueError(antwort["meta"].get("description"))
             daten = antwort["data"]
             preis = round(float(daten["min_price"]), 2) if daten["total_quantity"] else None
-            cache[f"{f['id']}|{f['cond']}"] = {"price": preis}
+            schluessel = f"{f['id']}|{f['cond']}"
+            verlauf = cache.get(schluessel, {}).get("history", {})
+            if preis is not None:
+                verlauf[vor_tagen(0)] = preis       # ein Wert pro Tag
+            cache[schluessel] = {"price": preis,
+                                 "history": {t: p for t, p in verlauf.items() if t >= vor_tagen(45)}}
             erfolge += 1
         except Exception as e:      # eine einzelne Figur darf den Lauf nicht stoppen
             fehler += 1
@@ -109,7 +118,7 @@ def main():
     stand = json.loads(datei.read_text()) if datei.exists() else {"updated": None, "prices": {}}
     if preise_holen(figuren, stand["prices"]):
         stand["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    datei.write_text(json.dumps(stand, indent=1), encoding="utf-8")
+    datei.write_text(json.dumps(stand, separators=(",", ":")), encoding="utf-8")
 
     for f in figuren:
         eintrag = stand["prices"].get(f"{f['id']}|{f['cond']}")
@@ -119,6 +128,13 @@ def main():
             f["src"] = "none"
         else:
             f["price"], f["src"] = eintrag["price"], "bl"
+            verlauf = eintrag.get("history", {})
+            if verlauf:     # Vergleich mit vor 30 Tagen, anfangs mit dem ältesten Wert
+                alte = [t for t in verlauf if t <= vor_tagen(30)]
+                seit = max(alte) if alte else min(verlauf)
+                diff = round(eintrag["price"] - verlauf[seit], 2)
+                if diff:
+                    f["diff"], f["since"] = diff, seit
 
     Path("site").mkdir(exist_ok=True)
     for name in ("index.html", "favicon.png", "apple-touch-icon.png"):

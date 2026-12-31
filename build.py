@@ -1,0 +1,114 @@
+"""Liest sammlung.xlsx, holt die günstigsten deutschen Angebote von BrickLink und baut den Ordner site/."""
+import json
+import os
+import shutil
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import openpyxl
+
+SCHLUESSEL = ["BL_CONSUMER_KEY", "BL_CONSUMER_SECRET", "BL_TOKEN", "BL_TOKEN_SECRET"]
+BASIS = "https://api.bricklink.com/api/store/v1"
+# Schriftfarbe des Namens in der Excel -> Kategorie
+KATEGORIEN = {"FF00B0F0": "Clones", "FF00B050": "Jedi", "FFFF3300": "Imperium / Sith",
+              "FF7030A0": "Rebels", 5: "Separatisten", 7: "Separatisten", "FFFFC000": "Separatisten"}
+
+
+def farbe(c):
+    if c is None:
+        return None
+    return c.rgb if c.type == "rgb" else c.theme
+
+
+def excel_lesen(datei="sammlung.xlsx"):
+    blatt = openpyxl.load_workbook(datei, data_only=True).worksheets[0]
+    figuren = []
+    for r in range(6, blatt.max_row + 1):           # Zeile 5 ist die Kopfzeile
+        nummer = blatt[f"C{r}"].value
+        if not nummer:
+            continue
+        satz = blatt[f"D{r}"]
+        fuellung = farbe(satz.fill.fgColor) if satz.fill.fill_type else None
+        status = "own" if fuellung in (7, "FFFFE699") else "only" if fuellung == 9 else ""
+        zustand = " ".join(str(blatt[f"E{r}"].value or "New").split())
+        preis = blatt[f"F{r}"].value
+        figuren.append({
+            "id": str(nummer).strip(),
+            "name": str(blatt[f"B{r}"].value or "").strip(),
+            "set": "" if satz.value is None else str(satz.value).strip(),
+            "status": status,
+            "cond": "U" if zustand.startswith("Used") else "N",
+            "note": zustand.split("-", 1)[1].strip() if "-" in zustand else "",
+            "price": round(float(preis), 2) if isinstance(preis, (int, float)) else 0,
+            "cat": KATEGORIEN.get(farbe(blatt[f"B{r}"].font.color), "Sonstige"),
+            "src": "excel",
+        })
+    return figuren
+
+
+def preise_holen(figuren, cache):
+    """Ergänzt den Cache um aktuelle Preise. Gibt True zurück, wenn etwas abgefragt wurde."""
+    werte = [os.environ.get(n, "").strip() for n in SCHLUESSEL]
+    if not all(werte):
+        print("::warning::Keine BrickLink-Schlüssel hinterlegt, es gelten die Excel-Preise.")
+        return False
+
+    import requests
+    from requests_oauthlib import OAuth1
+    sitzung = requests.Session()
+    sitzung.auth = OAuth1(*werte)
+    erfolge = fehler = 0
+
+    for f in figuren:
+        try:
+            antwort = sitzung.get(
+                f"{BASIS}/items/minifig/{f['id']}/price", timeout=30,
+                params={"guide_type": "stock",      # aktuelle Angebote
+                        "country_code": "DE",       # nur Händler in Deutschland
+                        "new_or_used": f["cond"], "currency_code": "EUR", "vat": "Y"}).json()
+            code = antwort["meta"]["code"]
+            if code in (401, 403, 429):
+                print(f"::warning::Abbruch durch BrickLink: {antwort['meta'].get('message')} "
+                      f"{antwort['meta'].get('description')}")
+                break
+            if code != 200:
+                raise ValueError(antwort["meta"].get("description"))
+            daten = antwort["data"]
+            preis = round(float(daten["min_price"]), 2) if daten["total_quantity"] else None
+            cache[f"{f['id']}|{f['cond']}"] = {"price": preis}
+            erfolge += 1
+        except Exception as e:      # eine einzelne Figur darf den Lauf nicht stoppen
+            fehler += 1
+            print("Fehler bei", f["id"], e)
+        time.sleep(0.3)
+    print(f"{erfolge} Preise abgefragt, {fehler} Fehler.")
+    return erfolge > 0
+
+
+def main():
+    figuren = excel_lesen()
+    datei = Path("preise.json")
+    stand = json.loads(datei.read_text()) if datei.exists() else {"updated": None, "prices": {}}
+    if preise_holen(figuren, stand["prices"]):
+        stand["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    datei.write_text(json.dumps(stand, indent=1), encoding="utf-8")
+
+    for f in figuren:
+        eintrag = stand["prices"].get(f"{f['id']}|{f['cond']}")
+        if eintrag is None:
+            continue
+        if eintrag["price"] is None:
+            f["src"] = "none"
+        else:
+            f["price"], f["src"] = eintrag["price"], "bl"
+
+    Path("site").mkdir(exist_ok=True)
+    shutil.copy("index.html", "site/index.html")
+    Path("site/data.json").write_text(
+        json.dumps({"updated": stand["updated"], "figures": figuren}, ensure_ascii=False), encoding="utf-8")
+    print(len(figuren), "Figuren in site/ geschrieben.")
+
+
+if __name__ == "__main__":
+    main()

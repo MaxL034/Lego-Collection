@@ -28,7 +28,9 @@ section{margin-top:26px;scroll-margin-top:10px}
 .card:hover{transform:translateY(-4px);box-shadow:0 8px 18px #10264d33}
 .card.top{background:linear-gradient(#fff3bd,#fff 65%);outline:2px solid #e0a800}
 .card .img{width:100%;height:140px;margin-top:14px}
-.card .name{font-size:13px;margin:6px 0;flex:1}
+.card .name{font-size:15.5px;font-weight:600;line-height:1.4;color:#0d1321;margin:8px 0;flex:1}
+.id{font-weight:800;font-size:15px}
+.tname{font-size:15.5px;font-weight:600;color:#0d1321}
 .card .price{font-size:20px;font-weight:700}
 .img{object-fit:contain;display:block}
 a{color:#1259c3;text-decoration:none}a:hover{text-decoration:underline}
@@ -125,8 +127,8 @@ function render(){
   const tag=d=>d.status=="own"?'<span class="tag own">Set im Besitz</span>':d.status=="only"?'<span class="tag only">Nur in diesem Set</span>':"";
   const cond=d=>(d.cond=="N"?"Neu":"Gebraucht")+(d.note?` (${esc(d.note)})`:"");
   const note=d=>d.src=="bl"?"":`<div class="sub">${d.src=="none"?"kein Angebot in DE, Excel-Preis":"Excel-Preis"}</div>`;
-  const card=d=>`<article class="card ${rank.has(d)?"top":""}">${badge(d)}${img(d)}${link(d,esc(d.id))}<div class="name">${esc(d.name)}</div><div class="price">${eur(d.price)}</div>${note(d)}<div class="sub">${cond(d)}${d.set?" · Set "+esc(d.set):""}</div>${tag(d)}</article>`;
-  const row=d=>`<tr class="${rank.has(d)?"top":""}"><td>${img(d)}</td><td>${link(d,esc(d.id))}</td><td>${badge(d)} ${esc(d.name)}<div class="sub">${esc(d.cat)}</div></td><td>${cond(d)}</td><td>${d.set?esc(d.set):"–"}<br>${tag(d)}</td><td class="num">${eur(d.price)}${note(d)}</td></tr>`;
+  const card=d=>`<article class="card ${rank.has(d)?"top":""}">${badge(d)}${img(d)}<div class="id">${link(d,esc(d.id))}</div><div class="name">${esc(d.name)}</div><div class="price">${eur(d.price)}</div>${note(d)}<div class="sub">${cond(d)}${d.set?" · Set "+esc(d.set):""}</div>${tag(d)}</article>`;
+  const row=d=>`<tr class="${rank.has(d)?"top":""}"><td>${img(d)}</td><td class="id">${link(d,esc(d.id))}</td><td>${badge(d)} <span class="tname">${esc(d.name)}</span><div class="sub">${esc(d.cat)}</div></td><td>${cond(d)}</td><td>${d.set?esc(d.set):"–"}<br>${tag(d)}</td><td class="num">${eur(d.price)}${note(d)}</td></tr>`;
 
   $("jump").innerHTML=LEVELS.map(([l,t,c])=>`<a href="#ebene${l}" style="--c:${c}">${t}</a>`).join("");
   $("out").innerHTML=LEVELS.map(([l,title,color])=>{

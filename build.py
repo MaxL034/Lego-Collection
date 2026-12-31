@@ -21,6 +21,11 @@ def farbe(c):
     return c.rgb if c.type == "rgb" else c.theme
 
 
+# Füllfarben in Spalte B, die eine Ebene markieren (RGB oder Designfarbe)
+GRUEN = {"FF92D050", "FF00B050", 9}
+BLAU = {"FF0070C0", "FF00B0F0", "FF002060", "FF4472C4", "FF5B9BD5", 4, 8}
+
+
 def excel_lesen(datei="sammlung.xlsx"):
     blatt = openpyxl.load_workbook(datei, data_only=True).worksheets[0]
     figuren = []
@@ -28,10 +33,12 @@ def excel_lesen(datei="sammlung.xlsx"):
     for r in range(6, blatt.max_row + 1):           # Zeile 5 ist die Kopfzeile
         zelle = blatt[f"B{r}"]
         markierung = farbe(zelle.fill.fgColor) if zelle.fill.fill_type else None
-        if markierung == "FF92D050":                # grüne Zeile: ab hier mittlere Ebene
-            ebene = 2
+        if markierung in GRUEN:                     # grüne Zeile: ab hier mittlere Ebene
+            ebene = max(ebene, 2)
         nummer = blatt[f"C{r}"].value
         if not nummer:
+            if markierung in BLAU:                  # leere blaue Trennzeile: ab hier unten
+                ebene = 3
             continue
         satz = blatt[f"D{r}"]
         fuellung = farbe(satz.fill.fgColor) if satz.fill.fill_type else None
@@ -50,8 +57,10 @@ def excel_lesen(datei="sammlung.xlsx"):
             "src": "excel",
             "level": ebene,
         })
-        if markierung == "FF0070C0":                # blaue Zeile: letzte Figur der mittleren Ebene
+        if markierung in BLAU:                      # blau markierte Figur: letzte der mittleren Ebene
             ebene = 3
+    if ebene < 3:
+        print("::warning::Keine blaue Markierung in Spalte B gefunden, die unterste Ebene fehlt.")
     return figuren
 
 

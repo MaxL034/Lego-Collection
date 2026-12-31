@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maxis Minifiguren Sammlung</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -42,7 +42,7 @@ a{color:#1259c3;text-decoration:none}a:hover{text-decoration:underline}
 .key{display:flex;gap:6px;align-items:center;margin-left:auto;font-size:13px}.key .dot{margin-left:10px}
 .sub{color:#66728a;font-size:12px}
 .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:10px;margin-top:5px;white-space:nowrap}
-.own{background:#ffe699}.only{background:#b9dca0}
+.own{background:#ffe699}.only{background:#b9dca0}.open-set{background:#9fe3df}
 .wrap{overflow-x:auto;background:#fff;border-radius:10px}
 table{width:100%;border-collapse:collapse;min-width:640px}
 th{text-align:left;font-size:12px;color:#66728a;padding:9px}
@@ -67,7 +67,45 @@ footer{color:#66728a;font-size:12px;margin-top:22px}
  .ring{width:62px;height:62px;margin:0}.ring div{width:50px;height:50px}.ring b{font-size:14px}.ring small{display:none}
  .when{margin:0;text-align:left}
 }
-@media(max-width:500px){header h1{font-size:22px}main{padding:12px}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.case{padding:8px}}
+.navbar{display:flex;flex-wrap:wrap;gap:8px}
+/* Tablet und Handy: Preis-Kachel unten, Antippen klappt die Details auf */
+@media(max-width:1000px){
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ .tile{cursor:pointer;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ .tile::after{content:"▲ Details";white-space:nowrap;font-size:12px;color:#1259c3;font-weight:600}
+ .tile.open{justify-content:flex-start;flex-direction:column;gap:8px;padding-top:14px;max-height:85vh;overflow:auto}
+ .tile.open::after{content:"▼ Schließen"}
+ .tile.open h3{display:block;margin:0}.tile.open .legend{display:block;width:100%;max-width:320px}
+ .tile.open .ring{width:124px;height:124px;flex:none}.tile.open .ring div{width:96px;height:96px}.tile.open .ring b{font-size:24px}.tile.open .ring small{display:block}
+ .tile.open .when{text-align:center}
+}
+/* Handy */
+@media(max-width:700px){
+ header{padding:14px 12px;gap:12px}header img{width:44px;height:44px}header h1{font-size:20px;line-height:1.2}header p{font-size:12px}
+ main{padding:10px}
+ .stats{grid-template-columns:1fr 1fr;gap:6px}.stat{padding:8px 10px;border-radius:10px}.stat b{font-size:18px}.stat:last-child{grid-column:1/-1}
+ .bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+ input,select,button{font-size:16px;min-height:44px;min-width:0;width:100%}
+ .bar input{grid-column:1/-1;min-width:0}
+ .navbar{position:sticky;top:0;z-index:4;margin:0 -10px;padding:8px 10px;gap:6px;background:#eef1f6f2;box-shadow:0 3px 8px #10264d1f}
+ .jump{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+ .jump a{text-align:center;padding:9px 2px;font-size:12.5px}
+ .key{margin:0 auto;font-size:12px}.key .dot{width:11px;height:11px}
+ section{margin-top:14px;scroll-margin-top:88px}
+ .head{padding:10px 12px}.head h2{font-size:17px}.head span{font-size:13px}
+ .case{padding:6px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .card{padding:8px 6px;overflow-wrap:anywhere;hyphens:auto}.card:hover{transform:none}
+ .card .img{height:105px;margin-top:16px}.card .name{font-size:14px;line-height:1.3}.card .price{font-size:18px}
+ .tag{white-space:normal;font-size:11.5px}
+ /* Liste: jede Zeile wird zu einem Block, kein seitliches Scrollen */
+ table{min-width:0}table,tbody{display:block}thead{display:none}
+ tr{display:grid;grid-template-columns:60px 1fr auto;grid-template-areas:"bild nr preis" "bild name name" "bild zustand zustand" "bild set set";column-gap:8px;padding:8px;border-top:1px solid #e3e8f1}
+ td{padding:1px 0;border:0;min-width:0}
+ td:nth-child(1){grid-area:bild;align-self:center}td:nth-child(2){grid-area:nr}td:nth-child(3){grid-area:name}
+ td:nth-child(4){grid-area:zustand;font-size:12px;color:#66728a}td:nth-child(5){grid-area:set}td:nth-child(6){grid-area:preis}
+ td:nth-child(5) br{display:none}td .tag{margin:0 0 0 6px}td .img{width:60px}.tname{font-size:14px}
+}
 </style></head><body>
 <header><img src="apple-touch-icon.png" alt=""><div><h1>Maxis Minifiguren Sammlung</h1><p>Meine Vitrine in drei Ebenen</p></div></header>
 <aside class="tile" id="tile"></aside>
@@ -76,11 +114,11 @@ footer{color:#66728a;font-size:12px;margin-top:22px}
 <div class="bar">
 <input type="search" id="q" placeholder="Suche nach Name, ID oder Set">
 <select id="cat"><option value="">Alle Kategorien</option></select>
-<select id="st"><option value="">Alle Set-Angaben</option><option value="own">Set im Besitz</option><option value="only">Nur in diesem Set enthalten</option><option value="none">Ohne Markierung</option><option value="top">Nur Top 10</option></select>
+<select id="st"><option value="">Alle Set-Angaben</option><option value="own">Set im Besitz</option><option value="only">Nur in diesem Set enthalten</option><option value="none">Set Unbestimmt</option><option value="top">Nur Top 10</option></select>
 <select id="sort"><option value="">Reihenfolge wie in der Vitrine</option><option value="price-">Preis absteigend</option><option value="price+">Preis aufsteigend</option><option value="name+">Name A–Z</option><option value="id+">ID</option><option value="set+">Set-Nummer</option></select>
 <button id="view">Als Liste anzeigen</button>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:8px"><nav class="jump" id="jump"></nav><div class="key"><span class="dot"></span>Neu<span class="dot u"></span>Gebraucht</div></div>
+<div class="navbar"><nav class="jump" id="jump"></nav><div class="key"><span class="dot"></span>Neu<span class="dot u"></span>Gebraucht</div></div>
 <div id="out"></div>
 <footer>Diese Seite nutzt die BrickLink-API, wird aber nicht von BrickLink, Inc. unterstützt oder zertifiziert.</footer>
 </main>
@@ -128,7 +166,7 @@ function render(){
   const link=(d,inner)=>`<a href="${url(d)}" target="_blank" rel="noopener">${inner}</a>`;
   const img=d=>link(d,`<img class="img" loading="lazy" src="https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(d.id)}.png" alt="${esc(d.id)}">`);
   const badge=d=>rank.has(d)?`<span class="rank">Top ${rank.get(d)}</span>`:"";
-  const tag=d=>d.status=="own"?'<span class="tag own">Set im Besitz</span>':d.status=="only"?'<span class="tag only">Nur in diesem Set</span>':"";
+  const tag=d=>d.status=="own"?'<span class="tag own">Set im Besitz</span>':d.status=="only"?'<span class="tag only">Nur in diesem Set</span>':'<span class="tag open-set">Set Unbestimmt</span>';
   const cond=d=>(d.cond=="N"?"Neu":"Gebraucht")+(d.note?` (${esc(d.note)})`:"");
   const note=d=>d.src=="bl"?"":`<div class="sub">${d.src=="none"?"kein Angebot in DE, Excel-Preis":"Excel-Preis"}</div>`;
   const card=d=>`<article class="card ${rank.has(d)?"top":""}">${badge(d)}<span class="dot ${d.cond=="U"?"u":""}" role="img" aria-label="${cond(d)}" title="${cond(d)}"></span>${img(d)}<div class="id">${link(d,esc(d.id))}</div><div class="name">${esc(d.name)}</div><div class="price">${eur(d.price)}</div>${note(d)}<div class="sub">${[d.note?esc(d.note):"",d.set?"Set "+esc(d.set):""].filter(Boolean).join(" · ")}</div>${tag(d)}</article>`;
@@ -155,5 +193,6 @@ async function load(){
     $("cat").value=sel; render();
   }catch(e){if(!DATA.length)$("out").textContent="Die Daten konnten nicht geladen werden."}
 }
+$("tile").onclick=()=>$("tile").classList.toggle("open");
 load(); setInterval(load,15*60*1000);
 </script></body></html>

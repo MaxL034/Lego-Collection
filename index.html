@@ -36,6 +36,10 @@ section{margin-top:26px;scroll-margin-top:10px}
 a{color:#1259c3;text-decoration:none}a:hover{text-decoration:underline}
 .rank{display:inline-block;background:#e0a800;color:#1c2433;border-radius:6px;font-size:11px;font-weight:700;padding:2px 7px}
 .card .rank{position:absolute;top:8px;left:8px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#2e9e4f}
+.dot.u{background:#1565d8}
+.card>.dot{position:absolute;top:10px;right:10px}
+.key{display:flex;gap:6px;align-items:center;margin-left:auto;font-size:13px}.key .dot{margin-left:10px}
 .sub{color:#66728a;font-size:12px}
 .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:10px;margin-top:5px;white-space:nowrap}
 .own{background:#ffe699}.only{background:#b9dca0}
@@ -76,7 +80,7 @@ footer{color:#66728a;font-size:12px;margin-top:22px}
 <select id="sort"><option value="">Reihenfolge wie in der Vitrine</option><option value="price-">Preis absteigend</option><option value="price+">Preis aufsteigend</option><option value="name+">Name A–Z</option><option value="id+">ID</option><option value="set+">Set-Nummer</option></select>
 <button id="view">Als Liste anzeigen</button>
 </div>
-<nav class="jump" id="jump"></nav>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><nav class="jump" id="jump"></nav><div class="key"><span class="dot"></span>Neu<span class="dot u"></span>Gebraucht</div></div>
 <div id="out"></div>
 <footer>Diese Seite nutzt die BrickLink-API, wird aber nicht von BrickLink, Inc. unterstützt oder zertifiziert.</footer>
 </main>
@@ -127,7 +131,7 @@ function render(){
   const tag=d=>d.status=="own"?'<span class="tag own">Set im Besitz</span>':d.status=="only"?'<span class="tag only">Nur in diesem Set</span>':"";
   const cond=d=>(d.cond=="N"?"Neu":"Gebraucht")+(d.note?` (${esc(d.note)})`:"");
   const note=d=>d.src=="bl"?"":`<div class="sub">${d.src=="none"?"kein Angebot in DE, Excel-Preis":"Excel-Preis"}</div>`;
-  const card=d=>`<article class="card ${rank.has(d)?"top":""}">${badge(d)}${img(d)}<div class="id">${link(d,esc(d.id))}</div><div class="name">${esc(d.name)}</div><div class="price">${eur(d.price)}</div>${note(d)}<div class="sub">${cond(d)}${d.set?" · Set "+esc(d.set):""}</div>${tag(d)}</article>`;
+  const card=d=>`<article class="card ${rank.has(d)?"top":""}">${badge(d)}<span class="dot ${d.cond=="U"?"u":""}" role="img" aria-label="${cond(d)}" title="${cond(d)}"></span>${img(d)}<div class="id">${link(d,esc(d.id))}</div><div class="name">${esc(d.name)}</div><div class="price">${eur(d.price)}</div>${note(d)}<div class="sub">${[d.note?esc(d.note):"",d.set?"Set "+esc(d.set):""].filter(Boolean).join(" · ")}</div>${tag(d)}</article>`;
   const row=d=>`<tr class="${rank.has(d)?"top":""}"><td>${img(d)}</td><td class="id">${link(d,esc(d.id))}</td><td>${badge(d)} <span class="tname">${esc(d.name)}</span><div class="sub">${esc(d.cat)}</div></td><td>${cond(d)}</td><td>${d.set?esc(d.set):"–"}<br>${tag(d)}</td><td class="num">${eur(d.price)}${note(d)}</td></tr>`;
 
   $("jump").innerHTML=LEVELS.map(([l,t,c])=>`<a href="#ebene${l}" style="--c:${c}">${t}</a>`).join("");

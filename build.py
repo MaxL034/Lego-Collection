@@ -112,13 +112,34 @@ def preise_holen(figuren, cache):
     return erfolge > 0
 
 
+def verlauf_ergaenzen(figuren, stand, neu_abgefragt):
+    """Speichert den Gesamtwert der Sammlung pro Tag (bleibt dauerhaft erhalten)."""
+    verlauf = stand.setdefault("verlauf", {})
+    preise = stand["prices"]
+    eintraege = [(f, preise.get(f"{f['id']}|{f['cond']}") or {}) for f in figuren]
+    # Tage, für die nur die Einzelverläufe vorliegen, einmalig nachrechnen
+    for tag in sorted({t for _, e in eintraege for t in e.get("history", {})} - set(verlauf)):
+        summe = 0
+        for f, e in eintraege:
+            h = e.get("history", {})
+            if h and e.get("price") is not None:
+                frueher = [t for t in h if t <= tag]
+                summe += h[max(frueher) if frueher else min(h)]
+            else:
+                summe += f["price"]
+        verlauf[tag] = {"w": round(summe, 2), "n": len(figuren)}
+    if neu_abgefragt:       # f["price"] enthält hier schon den aktuellen Preis
+        verlauf[vor_tagen(0)] = {"w": round(sum(f["price"] for f in figuren), 2), "n": len(figuren)}
+    stand["verlauf"] = dict(sorted(verlauf.items()))
+
+
 def main():
     figuren = excel_lesen()
     datei = Path("preise.json")
     stand = json.loads(datei.read_text()) if datei.exists() else {"updated": None, "prices": {}}
-    if preise_holen(figuren, stand["prices"]):
+    neu_abgefragt = preise_holen(figuren, stand["prices"])
+    if neu_abgefragt:
         stand["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    datei.write_text(json.dumps(stand, separators=(",", ":")), encoding="utf-8")
 
     for f in figuren:
         eintrag = stand["prices"].get(f"{f['id']}|{f['cond']}")
@@ -136,11 +157,14 @@ def main():
                 if diff:
                     f["diff"], f["since"] = diff, seit
 
+    verlauf_ergaenzen(figuren, stand, neu_abgefragt)
+    datei.write_text(json.dumps(stand, separators=(",", ":")), encoding="utf-8")
+
     Path("site").mkdir(exist_ok=True)
     for name in ("index.html", "favicon.png", "apple-touch-icon.png"):
         shutil.copy(name, f"site/{name}")
     Path("site/data.json").write_text(
-        json.dumps({"updated": stand["updated"], "figures": figuren}, ensure_ascii=False), encoding="utf-8")
+        json.dumps({"updated": stand["updated"], "figures": figuren, "verlauf": stand["verlauf"]}, ensure_ascii=False), encoding="utf-8")
     print(len(figuren), "Figuren in site/ geschrieben.")
 
 

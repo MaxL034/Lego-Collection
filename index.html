@@ -229,6 +229,30 @@ html.desk header img{width:110px;height:110px}
 html.desk header h1{font-size:54px}
 html.desk header p{font-size:28px}
 html.desk .theme{font-size:40px;padding:20px 34px;border-radius:18px}
+/* Wertentwicklung */
+.trend{--linie:#2a78d6;--gitter:#e3e8f1;--flaeche:#fff;--leise:#66728a;margin-top:12px;background:var(--flaeche);border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px #10264d1a}
+body.dark .trend{--linie:#3987e5;--gitter:#29344e;--flaeche:#141d31;--leise:#9fabc4;color:#e6ebf5}
+.thead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.thead h2{margin:0;font-size:16px}
+.ranges{display:flex;gap:4px}.ranges[hidden]{display:none}
+.ranges button{padding:5px 11px;font-size:12px;border-radius:999px}
+.ranges button[aria-pressed="true"],body.dark .ranges button[aria-pressed="true"]{background:#10264d;border-color:#10264d;color:#fff}
+body.dark .ranges button[aria-pressed="true"]{background:#2a5db0;border-color:#2a5db0}
+.tsum{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:flex-end;margin-top:8px}
+.tsum b{display:block;font-size:24px;line-height:1.2}.tsum small{display:block;color:var(--leise);font-size:12px}
+.tsum .up{color:#157a3c}.tsum .down{color:#c22f2f}body.dark .tsum .up{color:#52c77c}body.dark .tsum .down{color:#ff7b7b}
+.tsum .mini b{font-size:16px}
+.plot{position:relative;margin-top:8px;touch-action:pan-y}
+.plot svg{display:block;width:100%;overflow:visible}.plot svg:focus{outline:none}.plot svg:focus-visible{outline:2px solid var(--linie);outline-offset:2px;border-radius:6px}
+.plot text{fill:var(--leise);font-size:11px;font-variant-numeric:tabular-nums}
+.plot .tip{position:absolute;top:0;pointer-events:none;background:var(--flaeche);border:1px solid var(--gitter);border-radius:8px;padding:5px 9px;font-size:12px;white-space:nowrap;box-shadow:0 4px 12px #0003;z-index:2}
+.plot .tip b{display:block;font-size:14px}
+.empty{color:var(--leise);margin:10px 0 2px}
+#tdetails{margin-top:6px;font-size:12px;color:var(--leise)}#tdetails summary{cursor:pointer}
+.ttable{max-height:220px;overflow:auto;margin-top:6px}.ttable div{display:flex;justify-content:space-between;max-width:320px;padding:3px 0;border-top:1px solid var(--gitter)}
+html.desk .ranges button{font-size:22px;padding:12px 20px}
+.ranges button{white-space:nowrap}
+@media(max-width:700px){.trend{padding:12px}.ranges button{min-height:36px}.tsum{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.tsum>div:not(.mini){grid-column:1/-1}}
 </style></head><body>
 <script>try{if(localStorage.getItem("dunkel")=="1")document.body.classList.add("dark")}catch(e){}</script>
 <header><a class="home" id="home" href="#" title="Nach oben" aria-label="Nach oben"><img src="apple-touch-icon.png" alt=""><div><h1>Maxis Minifiguren Sammlung</h1><p>Meine Vitrine in drei Ebenen</p></div></a><button class="theme" id="theme"></button></header>
@@ -237,6 +261,12 @@ html.desk .theme{font-size:40px;padding:20px 34px;border-radius:18px}
 <main>
 <div class="stats" id="stats"></div>
 <button id="more" aria-expanded="false">Mehr Zahlen anzeigen</button>
+<section class="trend" id="trend" aria-labelledby="trendTitel">
+<div class="thead"><h2 id="trendTitel">Wertentwicklung der Sammlung</h2><div class="ranges" id="ranges" role="group" aria-label="Zeitraum"><button data-d="30">30 Tage</button><button data-d="365">1 Jahr</button><button data-d="0">Alles</button></div></div>
+<div class="tsum" id="tsum"></div>
+<div class="plot" id="plot"></div>
+<details id="tdetails"><summary>Als Tabelle anzeigen</summary><div class="ttable" id="ttable"></div></details>
+</section>
 <div class="bar">
 <input type="search" id="q" placeholder="Suche nach Name, ID oder Set">
 <select id="cat"><option value="">Alle Kategorien</option></select>
@@ -384,6 +414,71 @@ $("viewmode").onclick=()=>{
   }
 };
 viewmode();
+// Wertentwicklung: Gesamtwert pro Tag als Linie
+let VERLAUF=[], tage=0;
+try{tage=+localStorage.getItem("zeitraum")||0}catch(e){}
+const datum=t=>t.slice(8,10)+"."+t.slice(5,7)+"."+t.slice(0,4);
+const plus=v=>(v>0?"+":v<0?"−":"±")+eur(Math.abs(v));
+const zeit=t=>Date.parse(t+"T00:00:00Z");
+function trend(){
+  document.querySelectorAll("#ranges button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d==tage));
+  const ende=VERLAUF.length?zeit(VERLAUF[VERLAUF.length-1].t):0;
+  const p=VERLAUF.filter(v=>!tage||zeit(v.t)>=ende-tage*864e5);
+  const hoch=DATA.filter(d=>d.diff>0), tief=DATA.filter(d=>d.diff<0), s=a=>a.reduce((x,d)=>x+d.diff,0);
+  let kopf="";
+  if(p.length>1){
+    const a=p[0], z=p[p.length-1], d=Math.round((z.w-a.w)*100)/100, neu=z.n-a.n;
+    kopf=`<div><small>Veränderung seit ${datum(a.t)}</small><b class="${d>0?"up":d<0?"down":""}">${d>0?"▲":d<0?"▼":"■"} ${plus(d)}</b><small>${(d/a.w*100).toLocaleString("de-DE",{maximumFractionDigits:1,signDisplay:"exceptZero"})} %${neu?` · darin ${neu>0?"+":"−"}${Math.abs(neu)} Figuren`:""}</small></div>`;
+  }
+  if(p.length)kopf+=`<div class="mini"><small>Teurer (letzte 30 Tage)</small><b class="up">▲ ${hoch.length} Figuren</b><small>${plus(s(hoch))}</small></div><div class="mini"><small>Billiger (letzte 30 Tage)</small><b class="down">▼ ${tief.length} Figuren</b><small>${plus(s(tief))}</small></div>`;
+  $("tsum").innerHTML=kopf;
+  $("ranges").hidden=$("tdetails").hidden=p.length<2;
+  $("ttable").innerHTML=[...p].reverse().map(v=>`<div><span>${datum(v.t)}</span><span>${eur(v.w)}</span></div>`).join("");
+  zeichnen(p);
+}
+function zeichnen(p){
+  const box=$("plot");
+  if(p.length<2){box.innerHTML=`<p class="empty">${p.length?`Erster Messpunkt am ${datum(p[0].t)}: ${eur(p[0].w)}. Ab dem nächsten Tag entsteht hier eine Linie.`:"Noch kein Verlauf. Sobald Preise von BrickLink ankommen, wird hier jeden Tag der Gesamtwert gespeichert."}</p>`;return}
+  const B=box.clientWidth, H=B<500?160:210, L=58, R=10, O=10, U=22;
+  let min=Math.min(...p.map(v=>v.w)), max=Math.max(...p.map(v=>v.w));
+  // Mindestspanne von 5 %, damit Cent-Schwankungen nicht dramatisch aussehen
+  const mitte=(min+max)/2, spanne=Math.max((max-min)*1.25,mitte*.05,1);
+  min=Math.max(0,mitte-spanne/2); max=min+spanne;
+  const roh=(max-min)/4, e=10**Math.floor(Math.log10(roh)), schritt=[1,2,2.5,5,10].map(f=>f*e).find(v=>v>=roh);
+  const t0=zeit(p[0].t), t1=zeit(p[p.length-1].t);
+  const x=v=>L+(zeit(v.t)-t0)/(t1-t0)*(B-L-R), y=w=>O+(max-w)/(max-min)*(H-O-U);
+  let gitter="";
+  for(let w=Math.ceil(min/schritt)*schritt;w<=max;w+=schritt)
+    gitter+=`<line x1="${L}" x2="${B-R}" y1="${y(w)}" y2="${y(w)}" stroke="var(--gitter)"/><text x="${L-8}" y="${y(w)+4}" text-anchor="end">${w.toLocaleString("de-DE",{maximumFractionDigits:schritt<1?2:0})} €</text>`;
+  const weg=p.map((v,i)=>(i?"L":"M")+x(v).toFixed(1)+" "+y(v.w).toFixed(1)).join("");
+  const z=p[p.length-1];
+  box.innerHTML=`<svg viewBox="0 0 ${B} ${H}" height="${H}" tabindex="0" role="img" aria-label="Gesamtwert von ${eur(p[0].w)} am ${datum(p[0].t)} bis ${eur(z.w)} am ${datum(z.t)}">${gitter}
+   <path d="${weg}L${x(z)} ${H-U}L${L} ${H-U}Z" fill="var(--linie)" opacity=".1"/>
+   <path d="${weg}" fill="none" stroke="var(--linie)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+   <circle cx="${x(z)}" cy="${y(z.w)}" r="4" fill="var(--linie)" stroke="var(--flaeche)" stroke-width="2"/>
+   <text x="${L}" y="${H-5}">${datum(p[0].t)}</text><text x="${B-R}" y="${H-5}" text-anchor="end">${datum(z.t)}</text>
+   <g class="kreuz" visibility="hidden"><line y1="${O}" y2="${H-U}" stroke="var(--leise)"/><circle r="5" fill="var(--linie)" stroke="var(--flaeche)" stroke-width="2"/></g></svg><div class="tip" hidden></div>`;
+  const svg=box.querySelector("svg"), kreuz=box.querySelector(".kreuz"), tip=box.querySelector(".tip");
+  let akt=p.length-1;
+  const zeige=i=>{
+    akt=i; const v=p[i], px=x(v);
+    kreuz.setAttribute("visibility","visible");
+    kreuz.querySelector("line").setAttribute("x1",px); kreuz.querySelector("line").setAttribute("x2",px);
+    kreuz.querySelector("circle").setAttribute("cx",px); kreuz.querySelector("circle").setAttribute("cy",y(v.w));
+    tip.hidden=false; tip.innerHTML=`<b>${eur(v.w)}</b>${datum(v.t)} · ${v.n} Figuren`;
+    tip.style.left=Math.max(0,Math.min(B-tip.offsetWidth,px+(px>B/2?-tip.offsetWidth-10:10)))+"px";
+  };
+  const weg_damit=()=>{kreuz.setAttribute("visibility","hidden");tip.hidden=true};
+  const naechster=ev=>{const m=(ev.clientX-svg.getBoundingClientRect().left)*B/svg.getBoundingClientRect().width;
+    zeige(p.reduce((best,v,i)=>Math.abs(x(v)-m)<Math.abs(x(p[best])-m)?i:best,0))};
+  svg.onpointermove=svg.onpointerdown=naechster;
+  svg.onpointerleave=ev=>{if(ev.pointerType=="mouse")weg_damit()};
+  svg.onblur=weg_damit; svg.onfocus=()=>zeige(akt);
+  svg.onkeydown=ev=>{const s={ArrowLeft:-1,ArrowRight:1}[ev.key];if(s){ev.preventDefault();zeige(Math.max(0,Math.min(p.length-1,akt+s)))}};
+}
+$("ranges").onclick=e=>{const b=e.target.closest("button[data-d]");if(!b)return;tage=+b.dataset.d;try{localStorage.setItem("zeitraum",tage)}catch(x){}trend()};
+let breite=0;
+new ResizeObserver(()=>{const w=$("plot").clientWidth;if(w&&w!=breite){breite=w;if(DATA.length)trend()}}).observe($("plot"));
 $("more").onclick=()=>{
   const open=$("stats").classList.toggle("open");
   $("more").textContent=open?"Weniger anzeigen":"Mehr Zahlen anzeigen";
@@ -395,6 +490,8 @@ async function load(){
   try{
     const r=await fetch("data.json",{cache:"no-store"}); if(!r.ok)throw 0;
     const j=await r.json(); DATA=j.figures; updated=j.updated;
+    VERLAUF=Object.entries(j.verlauf||{}).map(([t,v])=>({t,...v})).sort((a,b)=>a.t<b.t?-1:1);
+    trend();
     const sel=$("cat").value;
     $("cat").innerHTML='<option value="">Alle Kategorien</option>'+[...new Set(DATA.map(d=>d.cat))].sort().map(c=>`<option>${esc(c)}</option>`).join("");
     $("cat").value=sel; render();

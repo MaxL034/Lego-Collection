@@ -253,6 +253,11 @@ body.dark .ranges button[aria-pressed="true"]{background:#2a5db0;border-color:#2
 html.desk .ranges button{font-size:22px;padding:12px 20px}
 .ranges button{white-space:nowrap}
 @media(max-width:700px){.trend{padding:12px}.ranges button{min-height:36px}.tsum{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.tsum>div:not(.mini){grid-column:1/-1}}
+#trendTitel{margin:0;font-size:16px}
+#ttoggle,body.dark #ttoggle{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;font:700 16px/1.3 inherit;font-family:inherit;color:inherit;text-align:left;cursor:pointer}
+#thinweis{margin-left:auto;font-size:12px;font-weight:600;color:var(--linie);white-space:nowrap}
+#tbody .ranges{margin-top:10px}
+html.desk #ttoggle,html.desk #thinweis{font-size:26px}
 </style></head><body>
 <script>try{if(localStorage.getItem("dunkel")=="1")document.body.classList.add("dark")}catch(e){}</script>
 <header><a class="home" id="home" href="#" title="Nach oben" aria-label="Nach oben"><img src="apple-touch-icon.png" alt=""><div><h1>Maxis Minifiguren Sammlung</h1><p>Meine Vitrine in drei Ebenen</p></div></a><button class="theme" id="theme"></button></header>
@@ -262,10 +267,13 @@ html.desk .ranges button{font-size:22px;padding:12px 20px}
 <div class="stats" id="stats"></div>
 <button id="more" aria-expanded="false">Mehr Zahlen anzeigen</button>
 <section class="trend" id="trend" aria-labelledby="trendTitel">
-<div class="thead"><h2 id="trendTitel">Wertentwicklung der Sammlung</h2><div class="ranges" id="ranges" role="group" aria-label="Zeitraum"><button data-d="30">30 Tage</button><button data-d="365">1 Jahr</button><button data-d="0">Alles</button></div></div>
+<h2 id="trendTitel"><button id="ttoggle" aria-expanded="false" aria-controls="tbody"><span id="tpfeil" aria-hidden="true">▸</span> 📈 Wertentwicklung der Sammlung<span id="thinweis">Anzeigen</span></button></h2>
+<div id="tbody" hidden>
+<div class="ranges" id="ranges" role="group" aria-label="Zeitraum"><button data-d="30">30 Tage</button><button data-d="365">1 Jahr</button><button data-d="0">Alles</button></div>
 <div class="tsum" id="tsum"></div>
 <div class="plot" id="plot"></div>
 <details id="tdetails"><summary>Als Tabelle anzeigen</summary><div class="ttable" id="ttable"></div></details>
+</div>
 </section>
 <div class="bar">
 <input type="search" id="q" placeholder="Suche nach Name, ID oder Set">
@@ -438,6 +446,7 @@ function trend(){
 }
 function zeichnen(p){
   const box=$("plot");
+  if(!box.clientWidth)return;   // zugeklappt: erst beim Öffnen zeichnen
   if(p.length<2){box.innerHTML=`<p class="empty">${p.length?`Erster Messpunkt am ${datum(p[0].t)}: ${eur(p[0].w)}. Ab dem nächsten Tag entsteht hier eine Linie.`:"Noch kein Verlauf. Sobald Preise von BrickLink ankommen, wird hier jeden Tag der Gesamtwert gespeichert."}</p>`;return}
   const B=box.clientWidth, H=B<500?160:210, L=58, R=10, O=10, U=22;
   let min=Math.min(...p.map(v=>v.w)), max=Math.max(...p.map(v=>v.w));
@@ -476,6 +485,14 @@ function zeichnen(p){
   svg.onblur=weg_damit; svg.onfocus=()=>zeige(akt);
   svg.onkeydown=ev=>{const s={ArrowLeft:-1,ArrowRight:1}[ev.key];if(s){ev.preventDefault();zeige(Math.max(0,Math.min(p.length-1,akt+s)))}};
 }
+// Ein- und ausblenden; anfangs zu, die Wahl wird gemerkt
+function klappe(offen){
+  $("tbody").hidden=!offen; $("ttoggle").setAttribute("aria-expanded",offen);
+  $("tpfeil").textContent=offen?"▾":"▸"; $("thinweis").textContent=offen?"Ausblenden":"Anzeigen";
+  if(offen&&DATA.length)trend();
+}
+$("ttoggle").onclick=()=>{const offen=$("tbody").hidden;try{localStorage.setItem("diagramm",offen?"1":"0")}catch(e){}klappe(offen)};
+try{klappe(localStorage.getItem("diagramm")=="1")}catch(e){}
 $("ranges").onclick=e=>{const b=e.target.closest("button[data-d]");if(!b)return;tage=+b.dataset.d;try{localStorage.setItem("zeitraum",tage)}catch(x){}trend()};
 let breite=0;
 new ResizeObserver(()=>{const w=$("plot").clientWidth;if(w&&w!=breite){breite=w;if(DATA.length)trend()}}).observe($("plot"));

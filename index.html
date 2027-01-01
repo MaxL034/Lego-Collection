@@ -258,6 +258,22 @@ html.desk .ranges button{font-size:22px;padding:12px 20px}
 #thinweis{margin-left:auto;font-size:12px;font-weight:600;color:var(--linie);white-space:nowrap}
 #tbody .ranges{margin-top:10px}
 html.desk #ttoggle,html.desk #thinweis{font-size:26px}
+/* Filterleiste: am Computer offen, am Handy einklappbar; aktive Filter als Chips */
+.filters{display:contents}
+#ftoggle{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chips:empty{display:none}
+.chips button{padding:5px 12px;font-size:13px;border-radius:999px;cursor:pointer}
+.chips .reset,body.dark .chips .reset{background:none;border-color:transparent;color:#1259c3;font-weight:600;text-decoration:underline}
+body.dark .chips .reset{color:#7db4ff}
+@media(max-width:700px){
+ #ftoggle{display:block;grid-column:1/-1;font-weight:600;min-height:42px}
+ .filters{display:none;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:6px}
+ .bar.open .filters{display:grid}
+ .filters select,.filters button{min-width:0;width:100%}
+ .chips button{width:auto;max-width:100%;min-height:34px;font-size:13px}
+}
+html.desk .chips button{font-size:22px;padding:10px 20px}
 </style></head><body>
 <script>try{if(localStorage.getItem("dunkel")=="1")document.body.classList.add("dark")}catch(e){}</script>
 <header><a class="home" id="home" href="#" title="Nach oben" aria-label="Nach oben"><img src="apple-touch-icon.png" alt=""><div><h1>Maxis Minifiguren Sammlung</h1><p>Meine Vitrine in drei Ebenen</p></div></a><button class="theme" id="theme"></button></header>
@@ -277,15 +293,19 @@ html.desk #ttoggle,html.desk #thinweis{font-size:26px}
 </section>
 <div class="bar">
 <input type="search" id="q" placeholder="Suche nach Name, ID oder Set">
+<button id="ftoggle" aria-expanded="false" aria-controls="filters"></button>
+<div class="filters" id="filters">
 <select id="cat"><option value="">Alle Kategorien</option></select>
 <select id="st"><option value="">Alle Set-Angaben</option><option value="own">Set im Besitz</option><option value="only">Nur in diesem Set enthalten</option><option value="none">Set Unbestimmt</option><option value="top">Nur Top 15</option></select>
 <select id="sort"><option value="">Reihenfolge wie in der Vitrine</option><option value="price-">Preis absteigend</option><option value="price+">Preis aufsteigend</option><option value="name+">Name A–Z</option><option value="id+">ID</option><option value="set+">Set-Nummer</option><option value="diff-">Größter Preisanstieg</option><option value="diff+">Größter Preisrückgang</option></select>
 <button id="view">Als Liste anzeigen</button>
 </div>
+</div>
+<div class="chips" id="chips"></div>
 <div class="navbar"><nav class="jump" id="jump"></nav><div class="key"><span class="dot"></span>Neu<span class="dot u"></span>Gebraucht<span class="sub">· Karte antippen für Details</span></div></div>
 <div class="cats" id="cats"></div>
 <div id="out"></div>
-<footer>Diese Seite nutzt die BrickLink-API, wird aber nicht von BrickLink, Inc. unterstützt oder zertifiziert.</footer>
+<footer>Diese Seite nutzt die BrickLink-API, wird aber nicht von BrickLink, Inc. unterstützt oder zertifiziert.<br>LEGO® ist eine Marke der LEGO Gruppe. Diese Seite steht in keiner Verbindung zur LEGO Gruppe und wird nicht von ihr unterstützt.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -331,6 +351,7 @@ function render(){
   const rank=new Map([...DATA].sort((a,b)=>b.price-a.price).slice(0,15).map((d,i)=>[d,i+1]));
   overview(rank);
   const q=$("q").value.trim().toLowerCase(), cat=$("cat").value, st=$("st").value, s=$("sort").value;
+  chips();
   const hits=DATA.filter(d=>(!q||`${d.name} ${d.id} ${d.set}`.toLowerCase().includes(q))&&(!cat||d.cat==cat)&&
     (!st||(st=="top"?rank.has(d):st=="none"?!d.status:d.status==st)));
   if(s){const k=s.slice(0,-1),dir=s.endsWith("+")?1:-1;
@@ -352,7 +373,7 @@ function render(){
   const figures=part=>list
     ?`<div class="wrap"><table><thead><tr><th>Bild</th><th>Item-Nr.</th><th>Beschreibung</th><th>Zustand</th><th>Aus Set</th><th>Preis</th></tr></thead><tbody>${part.map(row).join("")}</tbody></table></div>`
     :`<div class="grid">${part.map(d=>card(d)).join("")}</div>`;
-  const count=(part,all)=>`${part.length<all.length?part.length+" von ":""}${all.length} Figuren · ${eur(sum(all))}`;
+  const count=(part,all)=>`${part.length<all.length?part.length+" von ":""}${all.length} Figuren · ${eur(sum(part))}`;
   $("cats").innerHTML=Object.keys(FARBEN).filter(c=>DATA.some(d=>d.cat==c)).map(c=>`<span><i style="background:${FARBEN[c]}"></i>${c}</span>`).join("");
   $("jump").hidden=!!s;
   if(s){
@@ -502,6 +523,29 @@ $("more").onclick=()=>{
   $("more").setAttribute("aria-expanded",open);
 };
 ["q","cat","st","sort"].forEach(i=>$(i).addEventListener("input",render));
+// Aktive Filter als Chips; jeder lässt sich einzeln entfernen
+const FILTER=["q","cat","st","sort"];
+function chips(){
+  const text=k=>k=="q"?`Suche: ${$("q").value.trim()}`:k=="sort"?`Sortiert: ${$("sort").selectedOptions[0].text}`:$(k).selectedOptions[0].text;
+  const aktiv=FILTER.filter(k=>$(k).value.trim());
+  $("chips").innerHTML=aktiv.map(k=>`<button data-k="${k}" aria-label="${esc(text(k))} entfernen">${esc(text(k))} ✕</button>`).join("")+
+    (aktiv.length?'<button class="reset" data-k="alle">Filter zurücksetzen</button>':"");
+  leiste(aktiv.filter(k=>k!="q").length);
+}
+function leiste(n=FILTER.slice(1).filter(k=>$(k).value).length){
+  const offen=$("ftoggle").getAttribute("aria-expanded")=="true";
+  $("ftoggle").textContent=`⚙ Filter & Sortieren${n?` (${n})`:""} ${offen?"▴":"▾"}`;
+}
+$("chips").onclick=e=>{
+  const b=e.target.closest("button[data-k]"); if(!b)return;
+  (b.dataset.k=="alle"?FILTER:[b.dataset.k]).forEach(k=>$(k).value="");
+  render();
+};
+$("ftoggle").onclick=()=>{
+  const offen=document.querySelector(".bar").classList.toggle("open");
+  $("ftoggle").setAttribute("aria-expanded",offen); leiste();
+};
+leiste();
 $("view").onclick=()=>{list=!list;$("view").textContent=list?"Als Galerie anzeigen":"Als Liste anzeigen";render()};
 async function load(){
   try{

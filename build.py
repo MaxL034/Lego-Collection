@@ -113,12 +113,13 @@ def preise_holen(figuren, cache):
 
 
 def verlauf_ergaenzen(figuren, stand, neu_abgefragt):
-    """Speichert den Gesamtwert der Sammlung pro Tag (bleibt dauerhaft erhalten)."""
+    """Speichert den Gesamtwert der Sammlung bei jeder Preisabfrage mit Uhrzeit."""
     verlauf = stand.setdefault("verlauf", {})
     preise = stand["prices"]
     eintraege = [(f, preise.get(f"{f['id']}|{f['cond']}") or {}) for f in figuren]
     # Tage, für die nur die Einzelverläufe vorliegen, einmalig nachrechnen
-    for tag in sorted({t for _, e in eintraege for t in e.get("history", {})} - set(verlauf)):
+    vorhanden = {t[:10] for t in verlauf}
+    for tag in sorted({t for _, e in eintraege for t in e.get("history", {})} - vorhanden):
         summe = 0
         for f, e in eintraege:
             h = e.get("history", {})
@@ -129,8 +130,17 @@ def verlauf_ergaenzen(figuren, stand, neu_abgefragt):
                 summe += f["price"]
         verlauf[tag] = {"w": round(summe, 2), "n": len(figuren)}
     if neu_abgefragt:       # f["price"] enthält hier schon den aktuellen Preis
-        verlauf[vor_tagen(0)] = {"w": round(sum(f["price"] for f in figuren), 2), "n": len(figuren)}
-    stand["verlauf"] = dict(sorted(verlauf.items()))
+        verlauf.pop(vor_tagen(0), None)     # reiner Tageswert von heute wird ersetzt
+        verlauf[stand["updated"]] = {"w": round(sum(f["price"] for f in figuren), 2), "n": len(figuren)}
+    # Älter als 90 Tage: nur den letzten Wert je Tag behalten, damit die Datei klein bleibt
+    grenze, kurz, letzter = vor_tagen(90), {}, {}
+    for t in sorted(verlauf):
+        if t[:10] >= grenze:
+            kurz[t] = verlauf[t]
+        else:
+            letzter[t[:10]] = t
+    kurz.update({t: verlauf[t] for t in letzter.values()})
+    stand["verlauf"] = dict(sorted(kurz.items()))
 
 
 def main():
